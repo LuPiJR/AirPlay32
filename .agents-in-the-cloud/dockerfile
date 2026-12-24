@@ -4,7 +4,7 @@ FROM agents-in-the-cloud-workspace
 ARG DEBIAN_FRONTEND=noninteractive
 
 # --------------------------------------------------
-# KiCad 10 package repository
+# KiCad 10 repository
 # --------------------------------------------------
 
 RUN apt-get update && \
@@ -12,6 +12,26 @@ RUN apt-get update && \
         software-properties-common && \
     add-apt-repository --yes \
         ppa:kicad/kicad-10.0-releases
+
+# --------------------------------------------------
+# Fix Ubuntu architecture variant issue
+# --------------------------------------------------
+
+RUN set -eux; \
+    for file in /etc/apt/sources.list.d/*.sources; do \
+        [ -f "$file" ] || continue; \
+        if grep -q "kicad-10.0-releases" "$file"; then \
+            sed -i '/^Architectures:/d' "$file"; \
+            sed -i "/^Types:/a Architectures: $(dpkg --print-architecture)" "$file"; \
+        fi; \
+    done; \
+    apt-get -o Acquire::Retries=3 update; \
+    apt-cache policy kicad; \
+    candidate="$(apt-cache policy kicad | awk '/Candidate:/ {print $2}')"; \
+    case "$candidate" in \
+        10.*|*:10.*) echo "KiCad 10 available: $candidate" ;; \
+        *) echo "ERROR: KiCad 10 unavailable. Candidate: $candidate"; exit 1 ;; \
+    esac
 
 # --------------------------------------------------
 # PCB engineering tools
@@ -30,6 +50,10 @@ RUN apt-get update && \
         xvfb \
         xauth && \
     rm -rf /var/lib/apt/lists/*
+
+# Verify KiCad 10 before installing other tools
+RUN kicad-cli version && \
+    kicad-cli version | grep -q '^10\.'
 
 # --------------------------------------------------
 # KiCad MCP Server
@@ -50,7 +74,7 @@ RUN cd /opt/kicad-mcp && \
 # --------------------------------------------------
 
 RUN mkdir -p /opt/freerouting && \
-    curl -fsSL \
+    curl -fsSL --retry 3 \
         https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-2.6.0.jar \
         -o /opt/freerouting/freerouting.jar && \
     echo "a2929fe37767a71d119f52ac99a1615a9aa2b0538742fa514ddafd72a7785729  /opt/freerouting/freerouting.jar" \
@@ -76,10 +100,11 @@ ENV FREEROUTING_JAR=/opt/freerouting/freerouting.jar
 ENV NODE_ENV=production
 
 # --------------------------------------------------
-# Installation verification
+# Final installation verification
 # --------------------------------------------------
 
 RUN kicad-cli version && \
+    kicad-cli version | grep -q '^10\.' && \
     "$KICAD_PYTHON" -c "import pcbnew; print(pcbnew.GetBuildVersion())" && \
     java -version && \
     ngspice --version && \
