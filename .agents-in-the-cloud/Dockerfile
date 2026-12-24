@@ -1,4 +1,3 @@
-
 FROM agents-in-the-cloud-workspace
 
 ARG DEBIAN_FRONTEND=noninteractive
