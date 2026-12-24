@@ -39,7 +39,9 @@ RUN set -eux; \
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         kicad \
-        kicad-libraries \
+        kicad-symbols \
+        kicad-footprints \
+        kicad-templates \
         python3-venv \
         poppler-utils \
         librsvg2-bin \
@@ -105,6 +107,10 @@ ENV NODE_ENV=production
 RUN kicad-cli version && \
     kicad-cli version | grep -q '^10\.' && \
     "$KICAD_PYTHON" -c "import pcbnew; print(pcbnew.GetBuildVersion())" && \
+    test -f /usr/share/kicad/template/sym-lib-table && \
+    test -f /usr/share/kicad/template/fp-lib-table && \
+    test -f /usr/share/kicad/symbols/Device.kicad_sym && \
+    test -d /usr/share/kicad/footprints/Resistor_SMD.pretty && \
     java -version && \
     ngspice --version && \
     easyeda2kicad --help && \

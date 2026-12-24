@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Run ERC, load every footprint in KiCad, and check key netlist connections.
+"""Run ERC and check footprint assignments, key nets, and mute assembly BOMs.
 
 Use a Python interpreter with KiCad's pcbnew module (e.g. /usr/bin/python3 on
 Ubuntu). Set KICAD_FOOTPRINT_DIR if the standard library is installed elsewhere.
 """
 
+import csv
 import os
 import subprocess
 import tempfile
@@ -16,6 +17,10 @@ import pcbnew
 
 PROJECT = Path(__file__).resolve().parents[1]
 STD_FOOTPRINTS = Path(os.environ.get("KICAD_FOOTPRINT_DIR", "/usr/share/kicad/footprints"))
+BYPASS = {"R33", "R34"}
+MUTE = {"K1", "Q1", "D1", "R35", "R36"}
+PROBES = dict(enumerate(("VBUS", "5V_SW", "5V_OPA", "3V3_D", "3V3_A", "GND",
+                         "I2S_BCLK", "I2S_LRCK", "I2S_DIN", "GND", "GND"), 1))
 
 
 def require(condition, message):
@@ -34,6 +39,19 @@ def main():
         subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml",
                         "-o", netlist, schematic], check=True)
         design = ET.parse(netlist)
+
+        for variant, populated in ((None, BYPASS), ("Relay Mute", MUTE)):
+            bom = Path(work) / "bom.csv"
+            variant_args = ["--variant", variant] if variant else []
+            subprocess.run(["kicad-cli", "sch", "export", "bom", "--exclude-dnp",
+                            "--fields", "Reference", "--labels", "Refs", *variant_args,
+                            "-o", bom, schematic], check=True)
+            with bom.open(newline="") as handle:
+                refs = {row["Refs"] for row in csv.DictReader(handle)}
+            require(refs & (BYPASS | MUTE) == populated,
+                    f"{variant or 'Default'}: incorrect mute/bypass BOM population")
+            require(not refs.intersection(f"TP{n}" for n in PROBES),
+                    f"{variant or 'Default'}: bare test pads should not appear in assembly BOM")
 
     pinsets = {(lp.get("lib"), lp.get("part")): {p.get("num") for p in lp.findall("pins/pin")}
                for lp in design.findall("libparts/libpart")}
@@ -85,7 +103,7 @@ def main():
     has("3V3_D", "L1.2", "U4.6", "U1.2", "U5.6", "R7.1", "R8.1")
     has("3V3_A", "U3.1", "U5.23", "R3.1", "R24.1", "C8.1")
     only("AV_FB", "U3.2", "R3.2", "R4.1", "C5.2")
-    has("GND", "J1.A1", "J1.A12", "J1.B1", "J1.B12", "J1.S1", "R1.2", "R2.2",
+    has("GND", "J1.A1", "J1.A12", "J1.B1", "J1.B12", "J1.SH", "R1.2", "R2.2",
         "U1.1", "U1.15", "U1.38", "U1.39", "U3.4", "U3.9", "U4.1", "U4.4", "U4.5",
         "U4.9", "U5.25", *(f"U5.A{i}" for i in range(1, 5)),
         *(f"U5.{i}" for i in (4, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18)), "J2.2", "J3.2")
@@ -99,7 +117,8 @@ def main():
     for sig, pin, resistor, dac in (("BCLK", 11, 26, 2), ("LRCK", 12, 27, 3), ("DOUT", 10, 28, 5)):
         only(f"SRC_{sig}", f"U1.{pin}", f"R{resistor}.1")
         name = {"BCLK": "BCLK", "LRCK": "LRCK", "DOUT": "DIN"}[sig]
-        only(f"I2S_{name}", f"R{resistor}.2", f"U5.{dac}")
+        probe = {"BCLK": 7, "LRCK": 8, "DIN": 9}[name]
+        only(f"I2S_{name}", f"R{resistor}.2", f"U5.{dac}", f"TP{probe}.1")
 
     only("DAC_LP", "U5.20", "R13.1")
     only("DAC_LM", "U5.19", "R14.1")
@@ -115,9 +134,22 @@ def main():
     only("R_AMP", "U2.7", "R32.2", "R11.1")
     only("L_AC", "R9.2", "C12.1")
     only("R_AC", "R11.2", "C13.1")
-    only("RCA_L", "C12.2", "R10.1", "J2.1")
-    only("RCA_R", "C13.2", "R12.1", "J3.1")
-    print(f"Validated {len(components)} component assignments ({len(footprints)} distinct footprints), pin/pad sets, and critical nets.")
+    only("PRE_L", "C12.2", "R10.1", "R33.1", "K1.14")
+    only("PRE_R", "C13.2", "R12.1", "R34.1", "K1.24")
+    only("RCA_L", "J2.1", "R33.2", "K1.11")
+    only("RCA_R", "J3.1", "R34.2", "K1.21")
+    only("AUDIO_EN", "U1.37", "R35.1")
+    only("COIL_LO", "K1.A2", "D1.2", "Q1.3")
+    only("Net-(Q1-G)", "R35.2", "Q1.1", "R36.1")
+    has("5V_SW", "K1.A1", "D1.1")
+    has("GND", "K1.12", "K1.22", "Q1.2", "R36.2")
+    for number, net in PROBES.items():
+        has(net, f"TP{number}.1")
+
+    board = pcbnew.LoadBoard(str(PROJECT / "AirPlay32.kicad_pcb"))
+    require(board.GetCopperLayerCount() == 4, "PCB: expected four copper layers")
+    print(f"Validated {len(components)} footprint assignments ({len(footprints)} distinct), "
+          "critical nets, both assembly BOMs, and four copper layers.")
 
 
 if __name__ == "__main__":
