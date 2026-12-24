@@ -1,0 +1,87 @@
+
+FROM agents-in-the-cloud-workspace
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# --------------------------------------------------
+# KiCad 10 package repository
+# --------------------------------------------------
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        software-properties-common && \
+    add-apt-repository --yes \
+        ppa:kicad/kicad-10.0-releases
+
+# --------------------------------------------------
+# PCB engineering tools
+# --------------------------------------------------
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        kicad \
+        kicad-libraries \
+        python3-venv \
+        poppler-utils \
+        librsvg2-bin \
+        libcairo2 \
+        ngspice \
+        openjdk-25-jre \
+        xvfb \
+        xauth && \
+    rm -rf /var/lib/apt/lists/*
+
+# --------------------------------------------------
+# KiCad MCP Server
+# --------------------------------------------------
+
+RUN git clone --depth 1 --branch v2.10.0 \
+    https://github.com/mixelpixx/KiCAD-MCP-Server.git \
+    /opt/kicad-mcp
+
+RUN cd /opt/kicad-mcp && \
+    npm ci && \
+    npm run build && \
+    python3 -m venv --system-site-packages .venv && \
+    .venv/bin/pip install --no-cache-dir -r requirements.txt
+
+# --------------------------------------------------
+# Freerouting automatic PCB router
+# --------------------------------------------------
+
+RUN mkdir -p /opt/freerouting && \
+    curl -fsSL \
+        https://github.com/freerouting/freerouting/releases/download/v2.6.0/freerouting-2.6.0.jar \
+        -o /opt/freerouting/freerouting.jar && \
+    echo "a2929fe37767a71d119f52ac99a1615a9aa2b0538742fa514ddafd72a7785729  /opt/freerouting/freerouting.jar" \
+        | sha256sum -c -
+
+# --------------------------------------------------
+# EasyEDA / LCSC component importer
+# --------------------------------------------------
+
+RUN python3 -m venv /opt/easyeda2kicad && \
+    /opt/easyeda2kicad/bin/pip install \
+        --no-cache-dir easyeda2kicad==1.0.1 && \
+    ln -s /opt/easyeda2kicad/bin/easyeda2kicad \
+        /usr/local/bin/easyeda2kicad
+
+# --------------------------------------------------
+# Environment configuration
+# --------------------------------------------------
+
+ENV KICAD_PYTHON=/opt/kicad-mcp/.venv/bin/python
+ENV KICAD_BACKEND=swig
+ENV FREEROUTING_JAR=/opt/freerouting/freerouting.jar
+ENV NODE_ENV=production
+
+# --------------------------------------------------
+# Installation verification
+# --------------------------------------------------
+
+RUN kicad-cli version && \
+    "$KICAD_PYTHON" -c "import pcbnew; print(pcbnew.GetBuildVersion())" && \
+    java -version && \
+    ngspice --version && \
+    easyeda2kicad --help && \
+    test -f /opt/kicad-mcp/dist/index.js
