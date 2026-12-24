@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "AirPlay_Parts")(type "KiCad")(uri "${KIPRJMOD}/libs/AirPlay_Parts.kicad_sym")(options "")(descr "AirPlay32 project parts"))
+)
