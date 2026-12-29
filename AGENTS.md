@@ -9,3 +9,7 @@ Design an ESP32-based AirPlay receiver, with one PCB per stereo amplifier. Prior
 - Before using a custom or imported part, verify its symbol pin mapping, footprint dimensions, and pad numbering against the manufacturer datasheet. Save the datasheet in `datasheets/`.
 - Get approval before overwriting an existing component.
 - Once Git is initialized, commit imported libraries and their library tables together.
+
+## Engineering documentation
+
+- **Schematic canvas:** Use the [Living Engineering Document playbook](docs/living-engineering-document.md) when building or revising an interactive circuit walkthrough.

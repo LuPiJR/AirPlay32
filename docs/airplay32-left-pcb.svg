@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="515" viewBox="0 0 760 515" role="img" aria-labelledby="title desc">
+  <title id="title">AirPlay32 — left-channel PCB locator</title>
+  <desc id="desc">Top view of the PCB with the antenna at left and the USB-C connector at the bottom. The probe row is DIN, LRCK, BCLK and ground from left to right. The left connector J2 is at the lower right, signal below ground.</desc>
+  <defs>
+    <style>
+      text{font:15px system-ui,DejaVu Sans,sans-serif;fill:#172f39}
+      .title{font-size:30px;font-weight:700;letter-spacing:-.7px}.heading{font-weight:700}
+      .hint{fill:#4b6067}.tag{font-size:11px;font-weight:700;letter-spacing:1.55px}
+      .small{font-size:13px}.tiny{font-size:11px}.num{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle}
+      .silk{fill:#dce9e7;stroke:#75928e;stroke-width:.2}.hole{fill:#f4f8f8;stroke:#6f9290;stroke-width:.23}
+      .pad{stroke:#fff;stroke-width:.19}.lead{fill:none;stroke:#607b81;stroke-width:1.2}
+      .digital{fill:#265ab1}.dac{fill:#007961}.amp{fill:#714da0}.out{fill:#994914}.ref{fill:#465f66}
+    </style>
+  </defs>
+  <rect width="760" height="515" rx="18" fill="#f4f8f8"/>
+  <text x="30" y="33" class="tag hint">AIRPLAY32 / PROTOTYPE A / DEFAULT ASSEMBLY</text>
+  <text x="30" y="70" class="title">Find it on the board</text>
+  <text x="30" y="96" class="small hint">Top view · USB-C down · marker positions from KiCad; shapes simplified</text>
+
+  <g transform="translate(82 110) scale(6)">
+    <rect width="78" height="56" fill="#e9f2ef" stroke="#628985" stroke-width=".26"/>
+    <g class="hole">
+      <circle cx="6" cy="5" r="1.6"/><circle cx="73" cy="5" r="1.6"/>
+      <circle cx="6" cy="51" r="1.6"/><circle cx="73" cy="51" r="1.6"/>
+    </g>
+    <rect x="-.1" y="17" width="19.56" height="18" class="silk"/>
+    <rect x="-6.04" y="17" width="5.94" height="18" fill="#f1dfb8" stroke="#a88941" stroke-width=".2"/>
+    <rect x="42.4" y="4.23" width="7.62" height="2.54" class="silk"/>
+    <rect x="23.53" y="48.65" width="8.94" height="7.35" class="silk"/>
+    <rect x="67.25" y="17.38" width="9.8" height="10.16" class="silk"/>
+    <rect x="67.25" y="35.88" width="9.8" height="10.16" fill="#f3e5d9" stroke="#9c725e" stroke-width=".2"/>
+    <rect x="26" y="30" width="4" height="4" rx=".3" class="dac"/>
+    <rect x="42.35" y="29.05" width="4.9" height="3.9" rx=".3" class="amp"/>
+    <rect x="51.8" y="39.75" width="6.4" height="3.5" rx=".3" fill="#e5b69a"/>
+    <rect x="63.45" y="39.4" width="2.5" height="1.2" rx=".2" class="out"/>
+    <g class="pad">
+      <circle cx="21.55" cy="22.2" r=".77" class="digital"/><circle cx="24.35" cy="22.2" r=".77" class="digital"/>
+      <circle cx="27.15" cy="22.2" r=".77" class="digital"/><circle cx="29.95" cy="22.2" r=".77" class="ref"/>
+      <circle cx="72.45" cy="43.5" r=".85" class="out"/><circle cx="72.45" cy="38.42" r=".85" class="ref"/>
+    </g>
+  </g>
+
+  <path class="lead" d="M211.3 237.8v-13l-21.3-24 M228.1 237.8v-13l12-24 M244.9 237.8v-13l45.1-24 M261.7 237.8v-13l78.3-24"/>
+  <text x="190" y="177" text-anchor="middle" class="small heading">TP9</text><text x="190" y="193" text-anchor="middle" class="tiny">DIN</text>
+  <text x="240" y="177" text-anchor="middle" class="small heading">TP8</text><text x="240" y="193" text-anchor="middle" class="tiny">LRCK</text>
+  <text x="290" y="177" text-anchor="middle" class="small heading">TP7</text><text x="290" y="193" text-anchor="middle" class="tiny">BCLK</text>
+  <text x="340" y="177" text-anchor="middle" class="small heading">TP10</text><text x="340" y="193" text-anchor="middle" class="tiny">GND</text>
+
+  <text x="140" y="259" text-anchor="middle" class="heading">U1</text>
+  <text x="140" y="279" text-anchor="middle" class="small hint">ESP32</text>
+  <text x="359" y="146" text-anchor="middle" class="tiny hint">J4</text>
+  <text x="515" y="249" text-anchor="middle" class="small hint">J3</text>
+  <text x="515" y="359" text-anchor="middle" class="small heading">J2</text>
+  <text x="250" y="467" text-anchor="middle" class="small heading">J1 · USB-C</text>
+  <text x="250" y="335" text-anchor="middle" class="small heading">U5</text>
+  <text x="351" y="332" text-anchor="middle" class="small heading">U2</text>
+  <text x="412" y="386" text-anchor="middle" class="tiny heading">C12</text>
+  <text x="470" y="369" text-anchor="middle" class="tiny heading">R33</text>
+  <text x="43" y="284" class="tiny hint" text-anchor="end">RF</text>
+
+  <circle cx="575" cy="155" r="10" class="digital"/><text x="575" y="159" class="num">1</text>
+  <text x="593" y="159" class="heading">I²S probe row</text>
+  <text x="593" y="178" class="tiny hint">TP10 is scope ground</text>
+  <circle cx="575" cy="209" r="10" class="dac"/><text x="575" y="213" class="num">2</text>
+  <text x="593" y="213" class="heading">U5 · stereo DAC</text>
+  <circle cx="575" cy="248" r="10" class="amp"/><text x="575" y="252" class="num">3</text>
+  <text x="593" y="252" class="heading">U2 · dual op-amp</text>
+  <circle cx="575" cy="287" r="10" class="out"/><text x="575" y="291" class="num">4</text>
+  <text x="593" y="291" class="heading">C12 → R33 → J2</text>
+  <path class="lead" d="M522 340.52h54 M522 371h54"/>
+  <text x="585" y="345" class="small">J2.2 · ground</text>
+  <text x="585" y="376" class="small heading">J2.1 · left output</text>
+  <text x="30" y="496" class="small hint">Colors match the signal diagram. This is a locator, not a copper map.</text>
+</svg>

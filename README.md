@@ -2,6 +2,8 @@
 
 Four-layer bench-prototype PCB for an ESP32 stereo **line-level** receiver powered by USB-C. The schematic and routed layout are in the KiCad project. There is no receiver firmware or hardware test result in this repository.
 
+[Follow I²S to the left output](docs/airplay32-walkthrough-brief.md): start the interactive schematic canvas, find PCB probe locations, or work through a bench check for a silent channel.
+
 ## Connections
 
 - **J1, power:** Use a regulated 5 V USB-C wall adapter rated **1.5 A or more**, with a short, low-resistance cable. J1 is a fixed-5 V sink with a separate 5.1 kΩ pull-down on each CC pin, not a USB data port or PD sink. The circuit does not measure source current advertisement, so use the specified supply, not an arbitrary host port. Verify at least **4.5 V at U2 pin 8** during Wi-Fi transmit bursts (the op-amp's minimum supply); allow margin above this.

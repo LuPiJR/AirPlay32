@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="780" viewBox="0 0 760 780" role="img" aria-labelledby="title desc">
+  <title id="title">AirPlay32 — the left signal path</title>
+  <desc id="desc">Four connected stages: ESP32 I²S into the DAC, two opposite analog swings out of the DAC, one biased signal out of the op-amp, and one ground-centered signal after the coupling capacitor. All traces are illustrative.</desc>
+  <defs>
+    <style>
+      text{font:15px system-ui,DejaVu Sans,sans-serif;fill:#172f39}
+      .title{font-size:30px;font-weight:700;letter-spacing:-.7px}
+      .heading{font-size:19px;font-weight:700}.small{font-size:13px}.tiny{font-size:11px}
+      .hint{fill:#4b6067}.tag{font-size:11px;font-weight:700;letter-spacing:1.55px}
+      .num{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle}
+      .rule{stroke:#dbe4e5;stroke-width:1}.base{stroke:#81989b;stroke-width:1;stroke-dasharray:4 4;fill:none}
+      .wave{stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;fill:none}
+      .wire{stroke:#8da3a7;stroke-width:1.4;fill:none;stroke-linejoin:round}
+      .digital{stroke:#265ab1}.dac{stroke:#007961}.amp{stroke:#714da0}.out{stroke:#994914}
+      .digital-text{fill:#234f9a}.dac-text{fill:#006b56}.amp-text{fill:#65458d}.out-text{fill:#87400f}
+    </style>
+    <marker id="tip" viewBox="0 0 6 6" markerWidth="5" markerHeight="5" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#8da3a7"/></marker>
+  </defs>
+  <rect width="760" height="780" rx="18" fill="#f4f8f8"/>
+  <text x="30" y="33" class="tag hint">AIRPLAY32 / PROTOTYPE A / DEFAULT ASSEMBLY</text>
+  <text x="30" y="70" class="title">From I²S to left line out</text>
+  <text x="30" y="96" class="small hint">All traces illustrative · digital timing excerpt · analog sketches share a relative scale</text>
+
+  <g fill="#fff" stroke="#dbe4e5">
+    <rect x="26" y="116" width="708" height="184" rx="13"/>
+    <rect x="26" y="320" width="708" height="128" rx="13"/>
+    <rect x="26" y="468" width="708" height="128" rx="13"/>
+    <rect x="26" y="616" width="708" height="128" rx="13"/>
+  </g>
+  <path class="rule" d="M331 132V284 M331 336V432 M331 484V580 M331 632V728"/>
+  <path class="wire" marker-end="url(#tip)" d="M53 302v15"/>
+  <path class="wire" marker-end="url(#tip)" d="M53 450v15"/>
+  <path class="wire" marker-end="url(#tip)" d="M53 598v15"/>
+
+  <circle cx="53" cy="144" r="13" fill="#265ab1"/><text x="53" y="149" class="num">1</text>
+  <text x="74" y="150" class="heading">Send the samples</text>
+  <text x="43" y="178">U1 → R26–R28 → U5</text>
+  <text x="43" y="205" class="small hint">BCLK times the bits.</text>
+  <text x="43" y="226" class="small hint">LRCK switches left and right slots.</text>
+  <text x="43" y="247" class="small hint">DIN carries the sample words.</text>
+  <text x="43" y="274" class="tag digital-text">PROBE AT TP7–TP9</text>
+  <g>
+    <text x="352" y="145" class="tag digital-text">DAC INPUT · LEFT-SLOT BOUNDARY</text>
+    <path d="M411 179h31 M411 213h31 M411 247h31" class="wire"/>
+    <text x="352" y="183" class="tiny">LRCK</text><text x="352" y="217" class="tiny">BCLK</text><text x="352" y="251" class="tiny">DIN</text>
+    <path d="M442 172h32v14h224 M442 220h16v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h16" class="wave digital"/>
+    <path d="M474 190v13 M522 222v16" class="base"/>
+    <path d="M442 247l6-9h20l6 9-6 9h-20z M474 247l6-9h20l6 9-6 9h-20z M506 247l6-9h20l6 9-6 9h-20z M538 247l6-9h20l6 9-6 9h-20z M570 247l6-9h20l6 9-6 9h-20z M602 247l6-9h84l6 9-6 9h-84z" stroke="#265ab1" fill="#edf3ff"/>
+    <g class="tiny" text-anchor="middle">
+      <text x="458" y="251">R1</text><text x="490" y="251">R0</text><text x="522" y="251" font-weight="700">L31</text>
+      <text x="554" y="251">L30</text><text x="586" y="251">L29</text><text x="650" y="251">…</text>
+    </g>
+    <text x="352" y="280" class="small hint">L31 is the left MSB · one-bit delay after LRCK falls</text>
+  </g>
+
+  <circle cx="53" cy="348" r="13" fill="#007961"/><text x="53" y="353" class="num">2</text>
+  <text x="74" y="354" class="heading">Reconstruct a voltage</text>
+  <text x="43" y="383">U5 left output → R13 / R14</text>
+  <text x="43" y="410" class="small hint">The audio is the difference</text>
+  <text x="43" y="430" class="small hint">between two opposite swings.</text>
+  <g>
+    <text x="352" y="350" class="tag dac-text">DAC_LP (SOLID) / DAC_LM (DASHED)</text>
+    <path d="M353 388h340" class="base"/>
+    <path d="M353 388q42.5-26 85 0t85 0 85 0 85 0" class="wave dac"/>
+    <path d="M353 388q42.5 26 85 0t85 0 85 0 85 0" class="wave dac" stroke-dasharray="6 4"/>
+    <text x="352" y="427" class="small hint">Both signals swing about a DAC common mode</text>
+  </g>
+
+  <circle cx="53" cy="496" r="13" fill="#714da0"/><text x="53" y="501" class="num">3</text>
+  <text x="74" y="502" class="heading">Subtract and bias</text>
+  <text x="43" y="531">U2A with R31 feedback</text>
+  <text x="43" y="558" class="small hint">One wire now carries the audio,</text>
+  <text x="43" y="578" class="small hint">shifted above ground.</text>
+  <g>
+    <text x="352" y="498" class="tag amp-text">L_AMP · U2 PIN 1</text>
+    <path d="M353 526h340 M353 558h340" class="base"/>
+    <path d="M353 526q42.5-29.2 85 0t85 0 85 0 85 0" class="wave amp"/>
+    <text x="697" y="530" class="tiny hint">bias</text><text x="697" y="562" class="tiny hint">0 V</text>
+    <text x="352" y="582" class="small hint">The audio follows the DAC difference, not one leg</text>
+  </g>
+
+  <circle cx="53" cy="644" r="13" fill="#994914"/><text x="53" y="649" class="num">4</text>
+  <text x="74" y="650" class="heading">Block the DC offset</text>
+  <text x="43" y="679">R9 → C12 → R33 → J2</text>
+  <text x="43" y="706" class="small hint">R10 returns PRE_L to ground.</text>
+  <text x="43" y="726" class="small hint">R33 bypasses the absent relay.</text>
+  <g>
+    <text x="352" y="646" class="tag out-text">RCA_L · J2 PIN 1 RELATIVE TO PIN 2</text>
+    <path d="M353 693h340" class="base"/>
+    <path d="M353 693q42.5-29 85 0t85 0 85 0 85 0" class="wave out"/>
+    <text x="697" y="697" class="tiny hint">0 V</text>
+    <text x="352" y="730" class="small hint">The settled output swings around ground</text>
+  </g>
+  <text x="30" y="766" class="tiny hint">Conceptual signal shapes, not time-aligned to the digital excerpt or measured on hardware.</text>
+</svg>

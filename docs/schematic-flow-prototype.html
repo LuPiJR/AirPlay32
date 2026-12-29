@@ -1,0 +1,448 @@
+<!doctype html>
+<!-- Feedback prototype: one redrawn canvas, with topology from AirPlay32.kicad_sch. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirPlay32 · Left-channel signal canvas</title>
+<style>
+:root{color-scheme:light;--text:#142f34;--muted:#4b6469;--line:#c9d8d5;--paper:#fcfdf8;--bg:#edf3f0;font:15px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg)}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,svg :focus-visible{outline:2px solid #0871a5;outline-offset:3px}button:hover{border-color:#447a72}a{color:#175e54;text-underline-offset:2px}
+header,main{max-width:1800px;margin:auto;padding-inline:clamp(12px,3vw,40px)}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:20px;padding-bottom:13px}.eyebrow,.badge,.label{font:700 .72rem/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.085em}.eyebrow,.label{color:#38675f}h1{font-size:clamp(1.7rem,3vw,2.55rem);line-height:1.04;letter-spacing:-.04em;margin:4px 0 0}.badge{border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap;margin-top:3px}
+.toolbar{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:8px}.tools,.filters{display:flex;gap:5px;flex-wrap:wrap;align-items:center}button{border:1px solid var(--line);border-radius:6px;background:#fafdfb;padding:4px 9px;font-size:.86rem}button[aria-pressed=true]{color:white;background:#235c53;border-color:#235c53}.swatch{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--swatch)}button[aria-pressed=true] .swatch{outline:1px solid #fff}.tools output{min-width:3.4ch;font: .76rem ui-monospace,monospace;text-align:center;color:var(--muted)}
+.canvas-shell{border:1px solid #b6ccc5;border-radius:10px;overflow:hidden;background:var(--paper)}.viewport{height:clamp(530px,80dvh,950px);width:100%;display:block;touch-action:none;user-select:none;cursor:grab}.viewport.panning{cursor:grabbing}.canvas-footer{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;padding:6px 10px;border-top:1px solid var(--line);font-size:.77rem;color:var(--muted);background:#f7faf4}.detail{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap;padding:10px 0 18px}.detail h2{margin:0;font-size:1rem}.detail p{margin:0;color:var(--muted);max-width:105ch;font-size:.9rem}.source{font-size:.82rem;color:var(--muted);margin:0 0 1rem}
+svg text{font-family:ui-monospace,Consolas,monospace;fill:#183438;pointer-events:none}.section{font-size:13px;font-weight:700;letter-spacing:1.5px;fill:#41685f}.ref{font-size:16px;font-weight:750}.role{font-size:13px}.pin{font-size:13px;font-weight:700}.small{font-size:12px}.netname{font-size:12px;font-weight:700;fill:currentColor}.note{font-size:12px;fill:#50666b}.symbol{fill:#fff6db;stroke:#715830;stroke-width:2}.res,.plates{fill:var(--paper);stroke:#715830;stroke-width:2}.minor{fill:none;stroke:#59726f;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wire{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.junction{fill:currentColor}.hit{stroke:transparent;stroke-width:15;fill:none;pointer-events:stroke;cursor:pointer}.signal text{pointer-events:visiblePainted;cursor:pointer}.signal{transition:opacity .13s}.signal.dimmed{opacity:.30}.signal.highlight .wire,.signal:hover .wire,.signal:focus-visible .wire{stroke-width:4}.signal:hover{opacity:1}.wavebox{fill:#fffef8;stroke:currentColor;stroke-width:1.2}.wave{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}.axis{fill:none;stroke:#8a9b98;stroke-width:.9;stroke-dasharray:3 3}.leader{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:4 4;opacity:.73}.wave-title{font-size:11.5px;font-weight:700;fill:currentColor}.digital{color:#245bab}.pair{color:#05765d}.amp{color:#7547a0}.output{color:#9a4d1f}.supply{color:#98581b}.rail-d{color:#2e669a}.rail-a{color:#1b7769}.rail-opa{color:#87529a}.rail-bias{color:#88623b}.probe{fill:var(--paper);stroke:currentColor;stroke-width:2}.supply-heading{font-size:17px;font-weight:750;letter-spacing:1px;fill:#3a5754}.canvas-rule{stroke:#adbfba;stroke-width:1}.power-plot text{font-size:11px}.power-plot .wave-title{font-size:12px}.power-plot .plot-axis{fill:none;stroke:#879d9c;stroke-width:1}.power-plot .comparison{stroke-dasharray:5 3}
+.components{margin:0 0 24px}.components h2{margin:0 0 3px;font-size:1.2rem}.components p{margin:0 0 9px;color:var(--muted);font-size:.88rem}.component-table{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.component-table:focus-visible{outline:2px solid #0871a5;outline-offset:3px}.component-table table{border-collapse:collapse;width:100%;min-width:560px;font-size:.88rem;text-align:left}.component-table th,.component-table td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.component-table thead th{background:#e2eee8;font-weight:650}.component-table tbody th{width:19%;font-weight:650}.component-table td{width:40.5%}.component-table tbody tr:last-child>*{border-bottom:0}.component-table small{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+@media(max-width:600px){header{padding-top:14px}.badge{display:none}.viewport{height:60dvh;min-height:390px}.detail{gap:4px}.canvas-footer{font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){.signal{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">AirPlay32 / Prototype A / Default assembly</div><h1>Follow the left channel</h1></div>
+  <span class="badge">Feedback prototype</span>
+</header>
+<main>
+  <div class="toolbar">
+    <div class="filters" aria-label="Highlight a signal path">
+      <button data-filter="all" aria-pressed="true">All signals</button>
+      <button data-filter="digital" aria-pressed="false"><span class="swatch" style="--swatch:#245bab"></span>I²S</button>
+      <button data-filter="pair" aria-pressed="false"><span class="swatch" style="--swatch:#05765d"></span>DAC pair</button>
+      <button data-filter="amp" aria-pressed="false"><span class="swatch" style="--swatch:#7547a0"></span>Op-amp</button>
+      <button data-filter="output" aria-pressed="false"><span class="swatch" style="--swatch:#9a4d1f"></span>Line out</button>
+      <button data-filter="power" aria-pressed="false"><span class="swatch" style="--swatch:#98581b"></span>Supply rails</button>
+    </div>
+    <div class="tools" aria-label="Canvas zoom">
+      <button id="minus" aria-label="Zoom out">−</button><output id="percent" aria-label="Zoom level">100%</output><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit all</button><button id="power-view">Zoom to power</button><button id="audio-view">Zoom to audio</button>
+    </div>
+  </div>
+  <div class="canvas-shell">
+    <svg id="canvas" class="viewport" viewBox="0 0 1450 1105" role="group" aria-labelledby="canvas-title canvas-desc" tabindex="0">
+      <title id="canvas-title">AirPlay32 left-channel and power schematic</title>
+      <desc id="canvas-desc">One redrawn canvas: the USB-C supply, regulators, filtered op-amp supply and bias network across the top, with left-channel audio below. Matching rail labels connect supplies to their loads. Use the arrow keys to pan and plus or minus to zoom.</desc>
+      <defs>
+        <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#d5e0d9"/></pattern>
+        <g id="ground" class="minor"><path d="M0 0v7m-9 0H9m-6 4H6m-3 4H3"/></g>
+        <rect id="rh" class="res" x="-19" y="-6" width="38" height="12"/>
+        <rect id="rv" class="res" x="-6" y="-16" width="12" height="32"/>
+        <path id="cv" class="plates" d="M-9-5H9M-9 5H9"/>
+        <path id="inductor" class="minor" d="M0 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0a6 6 0 0 1 12 0"/>
+        <path id="sine" d="M0 0c8-16 16-16 24 0s16 16 24 0 16-16 24 0 16 16 24 0"/>
+      </defs>
+      <rect x="-10000" y="-10000" width="20000" height="20000" fill="url(#grid)"/>
+      <path class="canvas-rule" d="M46 587H1404"/>
+      <g id="audio-schematic" transform="translate(0 590)">
+      <text class="supply-heading" x="46" y="26">AUDIO / LEFT CHANNEL</text>
+      <text class="section" x="46" y="45">01 / SEND SAMPLES</text>
+      <text class="section" x="418" y="45">02 / CONVERT TO ANALOG</text>
+      <text class="section" x="805" y="45">03 / SUBTRACT AND BIAS</text>
+      <text class="section" x="1135" y="45">04 / DELIVER LINE OUT</text>
+
+      <!-- Device outlines and passives. Crossings without a dot are not junctions. -->
+      <rect class="symbol" x="46" y="216" width="146" height="154" rx="3"/>
+      <text class="ref" x="61" y="237">U1 · ESP32</text>
+      <text class="pin" x="179" y="267" text-anchor="end">GPIO26</text><text class="pin" x="179" y="309" text-anchor="end">GPIO27</text><text class="pin" x="179" y="351" text-anchor="end">GPIO25</text>
+      <text class="small" x="196" y="260">11</text><text class="small" x="196" y="302">12</text><text class="small" x="196" y="344">10</text>
+
+      <rect class="symbol" x="416" y="216" width="134" height="154" rx="3"/>
+      <text class="ref" x="430" y="237">U5 · TAD5242</text>
+      <text class="pin" x="429" y="267">BCLK</text><text class="pin" x="429" y="309">FSYNC</text><text class="pin" x="429" y="351">DIN</text>
+      <text class="pin" x="538" y="267" text-anchor="end">OUT1P</text><text class="pin" x="538" y="331" text-anchor="end">OUT1M</text>
+      <text class="small" x="412" y="260" text-anchor="end">2</text><text class="small" x="412" y="302" text-anchor="end">3</text><text class="small" x="412" y="344" text-anchor="end">5</text>
+      <text class="small" x="554" y="260">20</text><text class="small" x="554" y="324">19</text>
+
+      <use href="#rh" x="296" y="271"/><use href="#rh" x="296" y="313"/><use href="#rh" x="296" y="355"/>
+      <text class="small" x="296" y="254" text-anchor="middle">R26</text><text class="small" x="296" y="296" text-anchor="middle">R27</text><text class="small" x="296" y="338" text-anchor="middle">R28</text>
+      <text class="note" x="296" y="381" text-anchor="middle">R26–R28 · 33 Ω each</text>
+      <use href="#rh" x="651" y="271"/><use href="#rh" x="651" y="335"/>
+      <text class="small" x="651" y="252" text-anchor="middle">R13</text><text class="small" x="651" y="316" text-anchor="middle">R14</text>
+      <text class="small" x="651" y="291" text-anchor="middle">10 kΩ</text><text class="small" x="651" y="355" text-anchor="middle">10 kΩ</text>
+      <use href="#rv" x="719" y="197"/><use href="#rh" x="791" y="225"/><use href="#rv" x="719" y="390"/><use href="#rh" x="886" y="463"/>
+      <text class="small" x="707" y="193" text-anchor="end">R15</text><text class="small" x="707" y="209" text-anchor="end">5.62 kΩ</text>
+      <text class="small" x="791" y="211" text-anchor="middle">R16</text><text class="small" x="791" y="245" text-anchor="middle">5.62 kΩ</text>
+      <text class="small" x="729" y="387">R17</text><text class="small" x="729" y="403">5.62 kΩ</text>
+      <text class="small" x="886" y="449" text-anchor="middle">R31 · 5.62 kΩ</text>
+      <path class="minor" d="M810 225h16m-107 181v26"/>
+      <use href="#ground" transform="translate(826 225) rotate(-90)"/><use href="#ground" x="719" y="432"/>
+      <path class="symbol" d="M845 239L962 303 845 367Z"/>
+      <text class="pin" x="857" y="276">+</text><text class="pin" x="857" y="339">−</text>
+      <text class="ref" x="873" y="301">U2A</text><text class="small" x="869" y="318">OPA1656</text>
+      <text class="small" x="840" y="262" text-anchor="end">3</text><text class="small" x="840" y="326" text-anchor="end">2</text><text class="small" x="968" y="293">1</text>
+
+      <use href="#rh" x="1045" y="303"/><use href="#rh" x="1254" y="303"/><use href="#rv" x="1178" y="385"/>
+      <text class="small" x="1045" y="285" text-anchor="middle">R9</text><text class="small" x="1045" y="323" text-anchor="middle">100 Ω</text>
+      <path class="plates" d="M1115 287v32m10-32v32"/><text class="small" x="1105" y="291">+</text>
+      <text class="small" x="1120" y="272" text-anchor="middle">C12</text><text class="small" x="1120" y="340" text-anchor="middle">10 µF</text>
+      <text class="small" x="1189" y="381">R10</text><text class="small" x="1189" y="399">47 kΩ</text>
+      <text class="small" x="1254" y="285" text-anchor="middle">R33</text><text class="small" x="1254" y="323" text-anchor="middle">0 Ω</text>
+      <path class="minor" d="M1178 401v19M1372 350v18"/><use href="#ground" x="1178" y="420"/><use href="#ground" x="1372" y="368"/>
+      <circle class="symbol" cx="1372" cy="303" r="7"/><circle class="symbol" cx="1372" cy="343" r="7"/>
+      <text class="small" x="1383" y="308">1</text><text class="small" x="1383" y="348">2</text>
+      <text class="ref" x="1372" y="251" text-anchor="middle">J2</text><text class="small" x="1372" y="270" text-anchor="middle">Left line out</text>
+      <text class="note" x="1272" y="353" text-anchor="middle">Fitted bypass; K1 absent</text>
+
+      <!-- Real electrical connections, reorganized so no label jump is needed. -->
+      <g class="signal digital" data-net="bclk" data-family="digital" role="button" tabindex="0" aria-label="Trace BCLK">
+        <path class="wire" d="M192 271H277M315 271H416"/><text class="netname" x="220" y="260">SRC_BCLK</text><text class="netname" x="322" y="260">I2S_BCLK</text>
+      </g>
+      <g class="signal digital" data-net="lrck" data-family="digital" role="button" tabindex="0" aria-label="Trace LRCK">
+        <path class="wire" d="M192 313H277M315 313H416"/><text class="netname" x="220" y="302">SRC_LRCK</text><text class="netname" x="322" y="302">I2S_LRCK</text>
+      </g>
+      <g class="signal digital" data-net="din" data-family="digital" role="button" tabindex="0" aria-label="Trace DIN">
+        <path class="wire" d="M192 355H277M315 355H416"/><text class="netname" x="220" y="344">SRC_DOUT</text><text class="netname" x="322" y="344">I2S_DIN</text>
+      </g>
+      <g class="signal pair" data-net="pair" data-family="pair" role="button" tabindex="0" aria-label="Trace the differential DAC pair">
+        <path class="wire" d="M550 271H632 M670 271H845 M719 213V271 M757 271V225H772 M550 335H632 M670 335H845 M719 335V374 M793 335V463H867"/>
+        <circle class="junction" cx="719" cy="271" r="3.5"/><circle class="junction" cx="757" cy="271" r="3.5"/><circle class="junction" cx="719" cy="335" r="3.5"/><circle class="junction" cx="793" cy="335" r="3.5"/>
+        <text class="netname" x="576" y="260">DAC_LP</text><text class="netname" x="576" y="324">DAC_LM</text><text class="netname" x="679" y="262">L_PLUS</text><text class="netname" x="679" y="326">L_MINUS</text>
+      </g>
+      <g class="signal amp" data-net="amp" data-family="amp" role="button" tabindex="0" aria-label="Trace the biased op-amp output and capacitor input">
+        <path class="wire" d="M962 303H1026 M991 303V463H905 M1064 303H1115"/><circle class="junction" cx="991" cy="303" r="3.5"/>
+        <text class="netname" x="985" y="281" text-anchor="middle">L_AMP</text><text class="netname" x="1071" y="290">L_AC</text>
+      </g>
+      <g class="signal output" data-net="output" data-family="output" role="button" tabindex="0" aria-label="Trace the AC-coupled line output to J2">
+        <path class="wire" d="M1125 303H1235 M1178 303V369 M1273 303H1365"/><circle class="junction" cx="1178" cy="303" r="3.5"/>
+        <text class="netname" x="1147" y="290">PRE_L</text><text class="netname" x="1286" y="290">RCA_L</text>
+      </g>
+
+      <!-- Illustrations are normalized and local. Dashed leaders are annotations, not wires. -->
+      <g class="digital" aria-label="Illustrative I²S timing excerpt">
+        <path class="leader" d="M376 181v85"/>
+        <rect class="wavebox" x="216" y="69" width="182" height="112" rx="6"/>
+        <text class="wave-title" x="227" y="87">I²S TIMING</text>
+        <text class="small" x="227" y="111">LRCK</text><text class="small" x="227" y="135">BCLK</text><text class="small" x="227" y="158">DIN</text>
+        <path class="wave" d="M270 100h20v10h98 M270 138h10v-10h10v10h10v-10h10v10h10v-10h10v10h10v-10h10v10h10v-10h10v10h8 M270 154h20m0 0 3-6h14l3 6-3 6h-14zm20 0 3-6h14l3 6-3 6h-14zm20 0 3-6h14l3 6-3 6h-14zm20 0h38"/>
+        <text class="small" x="300" y="157" text-anchor="middle" style="font-size:9px">R0</text><text class="small" x="320" y="157" text-anchor="middle" style="font-size:9px">L31</text><text class="small" x="340" y="157" text-anchor="middle" style="font-size:9px">L30</text>
+      </g>
+      <g class="pair" aria-label="Illustrative DAC positive and negative analog outputs">
+        <path class="leader" d="M595 177v77"/>
+        <rect class="wavebox" x="533" y="69" width="160" height="108" rx="6"/>
+        <text class="wave-title" x="544" y="87">DAC OUTPUT PAIR</text>
+        <path class="axis" d="M547 123h132"/>
+        <use href="#sine" class="wave" transform="translate(547 123) scale(1.35 1)"/>
+        <use href="#sine" class="wave" stroke-dasharray="5 4" transform="translate(547 123) scale(1.35 -1)"/>
+        <text class="note" x="544" y="159">LP solid · LM dashed</text>
+      </g>
+      <g class="amp" aria-label="Illustrative analog signal with a DC bias before the capacitor">
+        <path class="leader" d="M994 177v91"/>
+        <rect class="wavebox" x="947" y="69" width="161" height="108" rx="6"/>
+        <text class="wave-title" x="958" y="87">BEFORE C12</text>
+        <path class="axis" d="M959 137h117"/>
+        <use href="#sine" class="wave" transform="translate(959 117) scale(1.18 .8)"/>
+        <text class="note" x="1080" y="141">0 V</text><text class="note" x="958" y="159">Audio + DC bias</text>
+      </g>
+      <g class="output" aria-label="Illustrative analog signal centered on ground after the capacitor">
+        <path class="leader" d="M1212 177v125"/>
+        <rect class="wavebox" x="1182" y="69" width="163" height="108" rx="6"/>
+        <text class="wave-title" x="1193" y="87">AFTER C12</text>
+        <path class="axis" d="M1194 123h117"/>
+        <use href="#sine" class="wave" transform="translate(1194 123) scale(1.18 .8)"/>
+        <text class="note" x="1315" y="127">0 V</text><text class="note" x="1193" y="159">Settled, near 0 V DC</text>
+      </g>
+      <text class="note" x="46" y="491">Left path only · Right channel and unused pins omitted. Plots are illustrative, not time-aligned or measured.</text>
+
+      <!-- Rail tags at the audio loads match the power nets above. -->
+      <g class="signal rail-d" data-net="rail-d" data-family="power" role="button" tabindex="0" aria-label="Trace 3V3_D at U1 and U5">
+        <path class="wire" d="M110 216v-21 M455 216v-21"/>
+        <text class="netname" x="110" y="188" text-anchor="middle">3V3_D</text><text class="netname" x="455" y="188" text-anchor="middle">3V3_D</text>
+      </g>
+      <g class="signal rail-a" data-net="rail-a" data-family="power" role="button" tabindex="0" aria-label="Trace 3V3_A at U5">
+        <path class="wire" d="M508 216v-21"/><text class="netname" x="508" y="188" text-anchor="middle">3V3_A</text>
+      </g>
+      <g class="signal rail-opa" data-net="rail-opa" data-family="power" role="button" tabindex="0" aria-label="Trace 5V_OPA at U2">
+        <path class="wire" d="M884 259v-26"/><text class="netname" x="884" y="215" text-anchor="middle">5V_OPA</text>
+        <text class="note" x="905" y="229">U2 pin 8 · shared supply</text>
+      </g>
+      <g class="signal rail-bias" data-net="rail-bias" data-family="power" role="button" tabindex="0" aria-label="Trace VBIAS at R15">
+        <path class="wire" d="M719 181v-18"/><text class="netname" x="719" y="153" text-anchor="middle">VBIAS</text>
+      </g>
+
+      </g>
+      <g id="power-schematic" transform="translate(0 -510)">
+      <text class="supply-heading" x="46" y="547">POWER / USB-C TO THE AUDIO RAILS</text>
+      <text class="note" x="46" y="569">Select a rail to highlight its matching tags below. All GND symbols share the same board ground.</text>
+      <text class="note" x="46" y="590">Power plots are illustrative: time, ripple and droop are not to scale or measured.</text>
+
+      <!-- USB-C input and soft-start load switch. -->
+      <rect class="symbol" x="46" y="623" width="141" height="115" rx="3"/>
+      <text class="ref" x="59" y="646">J1 · USB-C</text><text class="pin" x="175" y="665" text-anchor="end">VBUS</text>
+      <text class="note" x="59" y="683">Fixed 5 V; no PD</text>
+      <text class="small" x="59" y="729">GND</text><text class="small" x="105" y="729" text-anchor="middle">CC1</text><text class="small" x="158" y="729" text-anchor="middle">CC2</text>
+      <path class="minor" d="M64 738v37m41-37v35m53-35v35m-53 32v13m53-13v13"/>
+      <use href="#rv" x="105" y="789"/><use href="#rv" x="158" y="789"/>
+      <use href="#ground" x="64" y="775"/><use href="#ground" x="105" y="818"/><use href="#ground" x="158" y="818"/>
+      <text class="small" x="105" y="853" text-anchor="middle">R1</text><text class="small" x="158" y="853" text-anchor="middle">R2</text>
+      <text class="note" x="131" y="871" text-anchor="middle">5.1 kΩ each</text>
+      <rect class="symbol" x="321" y="623" width="124" height="93" rx="3"/>
+      <text class="ref" x="333" y="646">U6</text><text class="small" x="430" y="646" text-anchor="end">TPS22917</text>
+      <text class="small" x="331" y="667">VIN</text><text class="small" x="434" y="667" text-anchor="end">VOUT</text>
+      <text class="small" x="331" y="690">ON</text><text class="small" x="383" y="708" text-anchor="middle">CT</text><text class="small" x="426" y="708" text-anchor="middle">GND</text>
+      <path class="minor" d="M383 716v42H261v-41m165-1v22 M220 702v60"/>
+      <use href="#cv" x="261" y="712"/><use href="#cv" x="220" y="697"/>
+      <use href="#ground" x="220" y="762"/><use href="#ground" x="426" y="738"/>
+      <text class="small" x="272" y="732">C1 · 1 nF</text><text class="small" x="220" y="803" text-anchor="middle">C2 · 1 µF</text>
+      <text class="netname" x="287" y="751">SLEW</text>
+
+      <!-- Fixed 3.3 V buck output, including the switch node and output sense. -->
+      <rect class="symbol" x="601" y="603" width="135" height="94" rx="3"/>
+      <text class="ref" x="612" y="624">U4</text><text class="small" x="724" y="624" text-anchor="end">TPS62162</text>
+      <text class="small" x="612" y="647">VIN/EN</text><text class="small" x="725" y="647" text-anchor="end">SW</text>
+      <text class="small" x="725" y="672" text-anchor="end">VOS</text><text class="small" x="658" y="686" text-anchor="middle">GND/FB</text>
+      <path class="minor" d="M658 697v16m-106-22v22m383-22v22"/>
+      <use href="#ground" x="658" y="713"/><use href="#ground" x="552" y="713"/><use href="#ground" x="935" y="713"/>
+      <use href="#cv" x="552" y="686"/><use href="#cv" x="935" y="686"/>
+      <use href="#inductor" x="787" y="641"/>
+      <text class="small" x="811" y="619" text-anchor="middle">L1 · 2.2 µH</text>
+      <text class="small" x="564" y="713">C3 · 10 µF</text><text class="small" x="947" y="691">C4 · 22 µF</text>
+      <text class="note" x="1090" y="664">Powers U1 and U5 I/O</text>
+
+      <!-- Adjustable analog regulator and local bias divider. -->
+      <rect class="symbol" x="608" y="746" width="128" height="103" rx="3"/>
+      <text class="ref" x="619" y="768">U3</text><text class="small" x="725" y="768" text-anchor="end">TPS7A4901</text>
+      <text class="small" x="619" y="794">IN/EN</text><text class="small" x="725" y="794" text-anchor="end">OUT</text>
+      <text class="small" x="619" y="829">NR/SS</text><text class="small" x="725" y="833" text-anchor="end">FB</text><text class="small" x="665" y="838" text-anchor="middle">GND</text>
+      <path class="minor" d="M608 825h-21v24m0 10v19m-45-49v37m123-17v17m200 17v17m113-55v33m246 51v24m96-35v35"/>
+      <use href="#ground" x="587" y="878"/><use href="#ground" x="542" y="866"/><use href="#ground" x="665" y="866"/>
+      <use href="#ground" x="865" y="900"/><use href="#ground" x="978" y="878"/><use href="#ground" x="1224" y="953"/><use href="#ground" x="1320" y="953"/>
+      <use href="#cv" x="542" y="824"/><use href="#cv" x="587" y="854"/><use href="#cv" x="925" y="811"/><use href="#cv" x="978" y="840"/><use href="#cv" x="1320" y="913"/>
+      <use href="#rv" x="865" y="807"/><use href="#rv" x="865" y="867"/><use href="#rv" x="1224" y="830"/><use href="#rv" x="1224" y="913"/>
+      <text class="small" x="535" y="905" text-anchor="middle">C6 · 10 µF</text><text class="small" x="617" y="905" text-anchor="middle">C7 · 10 nF</text>
+      <text class="small" x="854" y="804" text-anchor="end">R3 · 178 kΩ</text>
+      <text class="small" x="854" y="871" text-anchor="end">R4 · 100 kΩ</text><text class="small" x="913" y="849" text-anchor="middle">C5 · 10 nF</text>
+      <text class="small" x="990" y="832">C8 · 10 µF</text><text class="note" x="1090" y="813">Powers U5 analog</text>
+      <text class="small" x="1236" y="828">R24 · 165 Ω</text><text class="small" x="1236" y="910">R25</text><text class="small" x="1236" y="926">330 Ω</text><text class="small" x="1332" y="917">C23 · 100 µF</text>
+
+      <!-- Filtered op-amp rail. -->
+      <use href="#rh" x="655" y="984"/>
+      <use href="#cv" x="791" y="1030"/><use href="#cv" x="928" y="1030"/>
+      <path class="minor" d="M791 1035v25m137-25v25m179-18v18"/>
+      <use href="#ground" x="791" y="1060"/><use href="#ground" x="928" y="1060"/><use href="#ground" x="1107" y="1060"/>
+      <text class="small" x="655" y="967" text-anchor="middle">R23 · 2.2 Ω</text>
+      <text class="small" x="803" y="1034">C21 · 22 µF</text><text class="small" x="940" y="1034">C22 · 100 nF</text><text class="small" x="1107" y="1035" text-anchor="middle">TP6 · GND</text>
+      <text class="note" x="1090" y="1007">Powers U2 · filtered, not regulated</text>
+
+      <!-- Real supply wires and test points. -->
+      <g class="signal supply" data-net="vbus" data-family="power" role="button" tabindex="0" aria-label="Trace USB-C VBUS">
+        <path class="wire" d="M187 661H321M292 661v23h29 M220 661v31 M261 661v46"/>
+        <circle class="junction" cx="220" cy="661" r="3.5"/><circle class="junction" cx="261" cy="661" r="3.5"/><circle class="junction" cx="292" cy="661" r="3.5"/>
+        <circle class="probe" cx="240" cy="661" r="4"/><text class="netname" x="195" y="646">VBUS</text><text class="small" x="240" y="649" text-anchor="middle">TP1</text>
+      </g>
+      <g class="signal supply" data-net="switched" data-family="power" role="button" tabindex="0" aria-label="Trace 5V_SW">
+        <path class="wire" d="M445 661H492 M492 641V984H636 M492 641H601 M552 641v40 M492 788H608 M542 788v31"/>
+        <circle class="junction" cx="492" cy="661" r="3.5"/><circle class="junction" cx="492" cy="788" r="3.5"/><circle class="junction" cx="552" cy="641" r="3.5"/><circle class="junction" cx="542" cy="788" r="3.5"/>
+        <circle class="probe" cx="470" cy="661" r="4"/><text class="netname" x="462" y="690" text-anchor="middle">5V_SW</text><text class="small" x="470" y="649" text-anchor="middle">TP2</text>
+      </g>
+      <g class="signal rail-d" data-net="buck" data-family="power" role="button" tabindex="0" aria-label="Trace BUCK_SW">
+        <path class="wire" d="M736 641H787"/><text class="netname" x="760" y="633" text-anchor="middle">BUCK_SW</text>
+      </g>
+      <g class="signal rail-d" data-net="rail-d" data-family="power" role="button" tabindex="0" aria-label="Trace 3V3_D from the buck converter">
+        <path class="wire" d="M835 641H1357 M935 641v40 M736 667h141v-26"/>
+        <circle class="junction" cx="935" cy="641" r="3.5"/><circle class="junction" cx="877" cy="641" r="3.5"/>
+        <circle class="probe" cx="1045" cy="641" r="4"/><text class="small" x="1045" y="629" text-anchor="middle">TP4</text><text class="netname" x="1090" y="629">3V3_D</text>
+      </g>
+      <g class="signal rail-a" data-net="rail-a" data-family="power" role="button" tabindex="0" aria-label="Trace 3V3_A from the analog regulator">
+        <path class="wire" d="M736 788H1357 M865 788v3 M925 788v18 M978 788v47 M1224 788v26"/>
+        <circle class="junction" cx="865" cy="788" r="3.5"/><circle class="junction" cx="925" cy="788" r="3.5"/><circle class="junction" cx="978" cy="788" r="3.5"/><circle class="junction" cx="1224" cy="788" r="3.5"/>
+        <circle class="probe" cx="1045" cy="788" r="4"/><text class="small" x="1045" y="776" text-anchor="middle">TP5</text><text class="netname" x="1090" y="776">3V3_A</text>
+      </g>
+      <g class="signal rail-a" data-net="feedback" data-family="power" role="button" tabindex="0" aria-label="Trace AV_FB regulator feedback">
+        <path class="wire" d="M736 829H925V816 M865 823v28"/>
+        <circle class="junction" cx="865" cy="829" r="3.5"/><text class="netname" x="745" y="822">AV_FB</text>
+      </g>
+      <g class="signal rail-bias" data-net="rail-bias" data-family="power" role="button" tabindex="0" aria-label="Trace VBIAS from the bias divider">
+        <path class="wire" d="M1224 846v51 M1224 868H1320v40"/><circle class="junction" cx="1224" cy="868" r="3.5"/>
+        <text class="netname" x="1246" y="857">VBIAS</text>
+      </g>
+      <g class="signal rail-opa" data-net="rail-opa" data-family="power" role="button" tabindex="0" aria-label="Trace 5V_OPA from the supply filter">
+        <path class="wire" d="M674 984H1357 M791 984v41 M928 984v41"/>
+        <circle class="junction" cx="791" cy="984" r="3.5"/><circle class="junction" cx="928" cy="984" r="3.5"/>
+        <circle class="probe" cx="1045" cy="984" r="4"/><text class="small" x="1045" y="972" text-anchor="middle">TP3</text><text class="netname" x="1090" y="972">5V_OPA</text>
+      </g>
+
+      <!-- Qualitative, local voltage-versus-time plots. Leaders are not wires. -->
+      <g class="power-plot supply" role="img" aria-label="Illustrative startup: VBUS steps up near 5 volts; 5V_SW ramps up more slowly because of the load switch slew control.">
+        <path class="leader" d="M492 864H440v45h-18"/>
+        <rect class="wavebox" x="46" y="894" width="376" height="166" rx="6"/>
+        <text class="wave-title" x="59" y="915">USB-C STARTUP · VBUS AND 5V_SW</text>
+        <text class="note" x="59" y="938">≈5 V</text><text class="note" x="64" y="1014">0 V</text>
+        <path class="plot-axis" d="M98 931v78h280"/>
+        <path class="wave comparison" d="M98 1009h37v-74h234"/>
+        <path class="wave" d="M98 1009h61c29 0 42-69 114-69h96"/>
+        <text class="note" x="59" y="1040">VBUS dashed · 5V_SW solid · soft-start</text><text class="note" x="367" y="1024">t →</text>
+      </g>
+      <g class="power-plot rail-d" role="img" aria-label="Illustrative buck behavior: pulses at BUCK_SW swing between ground and approximately the input voltage. After L1 and C4, the output is about 3.3 volts DC.">
+        <path class="leader" d="M1350 641v34"/>
+        <rect class="wavebox" x="1055" y="675" width="333" height="87" rx="6"/>
+        <text class="wave-title" x="1067" y="692">BUCK_SW → 3V3_D</text>
+        <path class="plot-axis" d="M1073 701v39h190"/>
+        <path class="wave comparison" d="M1073 740h14v-35h32v35h16v-35h32v35h16v-35h32v35h16v-35h26"/>
+        <path class="wave" d="M1073 717h184"/>
+        <text class="note" x="1270" y="708">SW pulses</text><text class="note" x="1270" y="724">3.3 V DC</text><text class="note" x="1248" y="753">t →</text>
+      </g>
+      <g class="power-plot rail-a" role="img" aria-label="Illustrative startup: 3V3_A rises to approximately 3.3 volts. The VBIAS capacitor charges more slowly toward the unloaded divider value of 2.2 volts.">
+        <path class="leader" d="M1069 788v55"/>
+        <path class="leader rail-bias" d="M1224 868h-20"/>
+        <rect class="wavebox" x="1020" y="843" width="184" height="116" rx="6"/>
+        <text class="wave-title" x="1030" y="860">3V3_A AND VBIAS</text>
+        <path class="plot-axis" d="M1034 871v59h113"/>
+        <path class="wave" d="M1034 930h7c12 0 16-52 46-52h60"/>
+        <path class="wave comparison rail-bias" d="M1034 930h12c28 0 34-34 75-34h26"/>
+        <text class="note" x="1151" y="882">3.3 V</text><text class="note" x="1151" y="900">2.2 V*</text><text class="note" x="1147" y="943">t →</text>
+        <text class="note" x="1030" y="949">*unloaded bias</text>
+      </g>
+      <g class="power-plot rail-opa" role="img" aria-label="Illustrative 5V_OPA during a brief load increase. The filtered but unregulated rail can droop during the burst, then recover.">
+        <path class="leader" d="M1350 984v35"/>
+        <rect class="wavebox" x="1162" y="1019" width="226" height="65" rx="6"/>
+        <text class="wave-title" x="1173" y="1036">5V_OPA · LOAD BURST</text>
+        <path class="axis" d="M1176 1048h192"/>
+        <path class="wave" d="M1176 1048h49c16 0 11 19 36 19h27c17 0 18-19 42-19h38"/>
+        <text class="note" x="1173" y="1077">Filtered DC can droop</text><text class="note" x="1350" y="1077">t →</text>
+      </g>
+      </g>
+    </svg>
+    <div class="canvas-footer"><span>Drag to pan · Scroll to zoom · Click a wire to trace it</span><span>Dashed leaders are annotations, not wires</span><a href="#components">Component notes ↓</a></div>
+  </div>
+  <div class="detail" aria-live="polite"><h2 id="detail-title">Audio and power on one canvas</h2><p id="detail-text">Trace the USB-C supply across the top and the audio path below. Select a rail to highlight the matching supply tags at its loads.</p></div>
+  <p class="source">Redrawn from <a href="schematic.svg" target="_blank" rel="noopener">the original KiCad schematic</a>; component references and net names are retained.</p>
+  <section class="components" id="components" aria-labelledby="components-title">
+    <h2 id="components-title">Key audio components</h2>
+    <p>How each part is configured on AirPlay32, and why that configuration fits the signal path.</p>
+    <div class="component-table" role="region" aria-label="Audio component details" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Component</th><th scope="col">Configuration on this board</th><th scope="col">Why it’s used this way</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">U5 · TAD5242<small>Stereo DAC · <a href="datasheets/tad5242.pdf">datasheet</a></small></th>
+            <td>MD0–MD6 are tied low: <strong>I²S target, 32-bit stereo, linear-phase filter, differential line out</strong>. Analog and I/O each use their own 3.3 V rail. The left signal is the difference between DAC_LP and DAC_LM.</td>
+            <td>The DAC turns I²S samples into analog audio for both channels. The host supplies the clocks; pin straps set the mode without register writes. U2 can subtract the two DAC outputs to retain the audio and reject voltage shared by both legs.</td>
+          </tr>
+          <tr>
+            <th scope="row">U2 · OPA1656<small>Dual audio op-amp · <a href="datasheets/opa1656.pdf">datasheet</a></small></th>
+            <td>U2A on the left and U2B on the right are <strong>differential-to-single-ended amplifiers</strong>. One filtered supply (5V_OPA) powers both. Feedback sets a nominal gain of <strong>0.562 V/V</strong>, and VBIAS shifts the output above ground. The device requires at least 4.5 V at its supply pins.</td>
+            <td>Each RCA output needs one signal referenced to ground, not a differential pair. A low-noise dual op-amp handles both channels. Biasing lets the signal swing up and down around a DC level without needing a negative rail; the coupling capacitor removes that bias before the jack.</td>
+          </tr>
+          <tr>
+            <th scope="row">C12 · 10 µF / 16 V<small>Left output coupling capacitor</small></th>
+            <td>A polarized capacitor in <strong>series</strong> with the left output, positive terminal toward U2A. It works with the return to ground and the connected amplifier’s input impedance as a high-pass filter.</td>
+            <td>It blocks the op-amp’s DC bias while passing audio. With a 10 kΩ load and nominal component values, the corner is <strong>about 1.9 Hz</strong> (calculated), below the audio band. A lower load impedance raises that corner.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const canvas = document.querySelector('#canvas');
+// Keep keyboard and screen-reader order aligned with the canvas layout.
+canvas.insertBefore(document.querySelector('#power-schematic'), document.querySelector('#audio-schematic'));
+const base = [0,0,1450,1105];
+const powerView = [0,0,1450,590];
+const audioView = [0,590,1450,515];
+let view = [...base];
+let active = 'all';
+const descriptions = {
+  all:['Audio and power on one canvas','Trace the USB-C supply across the top and the audio path below. Select a rail to highlight the matching supply tags at its loads.'],
+  power:['Power from USB-C','U6 switches VBUS onto 5V_SW. U4 makes the digital rail; U3 makes the analog rail. R23 and the local capacitors filter the op-amp supply.'],
+  vbus:['VBUS · USB-C input','J1 takes fixed 5 V from the USB-C supply. CC1 and CC2 each have a 5.1 kΩ pull-down. VBUS feeds U6 VIN and ON and is accessible at TP1.'],
+  switched:['5V_SW · switched input','U6 turns on automatically with VBUS; C1 controls the output rise time. TP2 is after the switch. 5V_SW feeds the buck, the analog LDO, and the op-amp supply filter.'],
+  buck:['BUCK_SW · switching node','U4 switches this node to drive L1. L1 and C4 smooth the switched waveform into the 3V3_D rail. BUCK_SW is not a DC supply output.'],
+  'rail-d':['3V3_D · digital 3.3 V','U4’s buck stage powers the ESP32 (U1) and the DAC’s I/O (U5 pin 6). VOS senses the output after L1. Check the rail at TP4.'],
+  'rail-a':['3V3_A · analog 3.3 V','U3 regulates 5V_SW down to about 3.3 V for U5’s analog supply. The same rail feeds the VBIAS divider. Check it at TP5.'],
+  'rail-opa':['5V_OPA · filtered op-amp supply','R23 with C21 and C22 filters 5V_SW before U2’s shared supply pin 8. This is not a regulator: check the resulting voltage at TP3, allowing margin above the 4.5 V device minimum.'],
+  'rail-bias':['VBIAS · audio DC bias','R24, R25 and C23 derive a quiet bias from 3V3_A. The nominal divider is 2.2 V unloaded; it shifts the op-amp signal above ground, but does not power the device.'],
+  feedback:['AV_FB · analog LDO feedback','R3 and R4 set the regulator output. C5 is the feed-forward capacitor across R3; C7 is on the separate NR/SS pin.'],
+  digital:['Three wires carry the samples','U1 supplies the bit clock, left/right framing, and data. Each passes through a 33 Ω series resistor before reaching U5.'],
+  bclk:['BCLK · bit clock','U1 GPIO26 (pin 11) → SRC_BCLK → R26 → I2S_BCLK → U5 pin 2. At 48 kHz with 32-bit stereo slots, BCLK is 3.072 MHz.'],
+  lrck:['LRCK · channel framing','U1 GPIO27 (pin 12) → SRC_LRCK → R27 → I2S_LRCK → U5 pin 3. In standard I²S, the left MSB follows the falling edge by one bit clock.'],
+  din:['DIN · serial audio data','U1 GPIO25 (pin 10) → SRC_DOUT → R28 → I2S_DIN → U5 pin 5. The same wire carries both channels’ sample bits.'],
+  pair:['Differential DAC output','U5 pins 20 and 19 carry opposite swings. R13 and R14 route them to the two op-amp inputs. The useful signal is DAC_LP minus DAC_LM.'],
+  amp:['Op-amp output · L_AMP','R31 closes the feedback loop to L_MINUS. U2A gives the differential signal a gain of about 0.562 and a DC bias. R9 then feeds C12.'],
+  output:['AC-coupled output · PRE_L and RCA_L','C12 blocks the DC bias; R10 provides a return to ground. Fitted R33 connects PRE_L to RCA_L at J2 pin 1. J2 pin 2 is ground.'],
+};
+for(const group of canvas.querySelectorAll('.signal')){
+  const hit=group.querySelector('.wire').cloneNode();hit.setAttribute('class','hit');group.append(hit);
+}
+function pick(key){
+  active = active===key?'all':key;
+  for(const g of canvas.querySelectorAll('.signal')){
+    const match = g.dataset.net===active || g.dataset.family===active;
+    g.classList.toggle('highlight',match);g.classList.toggle('dimmed',active!=='all'&&!match);
+    g.setAttribute('aria-pressed',String(match));
+  }
+  for(const b of document.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===active));
+  [document.querySelector('#detail-title').textContent, document.querySelector('#detail-text').textContent]=descriptions[active];
+}
+function updateZoomLabel(){
+  const {clientWidth:w,clientHeight:h}=canvas;
+  const scale=Math.min(w/view[2],h/view[3]);
+  const fitScale=Math.min(w/base[2],h/base[3]);
+  document.querySelector('#percent').value=`${Math.round(scale/fitScale*100)}%`;
+}
+function apply(){
+  canvas.setAttribute('viewBox',view.join(' '));
+  updateZoomLabel();
+}
+new ResizeObserver(updateZoomLabel).observe(canvas);
+const center=()=>new DOMPoint(view[0]+view[2]/2,view[1]+view[3]/2);
+const pointer=(x,y)=>new DOMPoint(x,y).matrixTransform(canvas.getScreenCTM().inverse());
+function zoom(mult, anchor=center()){
+  const factor=Math.max(base[2]/5,Math.min(base[2]*1.3,view[2]*mult))/view[2];
+  view=[anchor.x+(view[0]-anchor.x)*factor,anchor.y+(view[1]-anchor.y)*factor,view[2]*factor,view[3]*factor];apply();
+}
+function fit(){view=[...base]; apply();}
+let drag;
+canvas.addEventListener('pointerdown', e=>{
+  if(e.button!==0||drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,view:[...view],scale:canvas.getScreenCTM().a,moved:false};
+});
+canvas.addEventListener('pointermove', e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved && Math.hypot(dx,dy)<5)return;
+  if(!drag.moved){drag.moved=true;canvas.setPointerCapture(e.pointerId);canvas.classList.add('panning');}
+  view=[drag.view[0]-dx/drag.scale,drag.view[1]-dy/drag.scale,...drag.view.slice(2)];apply();
+});
+function stop(e){if(drag?.id===e.pointerId){drag=null;canvas.classList.remove('panning');}}
+window.addEventListener('pointerup',stop);window.addEventListener('pointercancel',stop);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.88:1/.88,pointer(e.clientX,e.clientY));},{passive:false});
+canvas.addEventListener('click',e=>{const g=e.target.closest('[data-net]');if(g)pick(g.dataset.net);});
+canvas.addEventListener('keydown',e=>{
+  const g=e.target.closest('[data-net]');
+  if(g && (e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.net);return;}
+  if(e.target!==canvas)return;
+  const pan={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(pan){e.preventDefault();view[0]+=pan[0]*view[2]*.08;view[1]+=pan[1]*view[3]*.12;apply();}
+  if(e.key==='+'||e.key==='=')zoom(.8);
+  if(e.key==='-')zoom(1.25);
+  if(e.key==='0')fit();
+});
+for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>pick(b.dataset.filter);
+document.querySelector('#fit').onclick=fit;
+document.querySelector('#audio-view').onclick=()=>{view=[...audioView];apply();};
+document.querySelector('#power-view').onclick=()=>{view=[...powerView];apply();};
+document.querySelector('#plus').onclick=()=>zoom(.8);
+document.querySelector('#minus').onclick=()=>zoom(1.25);
+if(matchMedia('(max-width: 600px)').matches){view=[...powerView];zoom(.49,new DOMPoint(50,270));}
+</script>
+</body>
+</html>
